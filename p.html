@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Farming</title>
+<style>
+body{font-family:Arial;background:#f0f8f0;margin:0}
+.nav{background:#2e7d32;padding:10px;text-align:center}
+.nav span{color:#fff;padding:8px 12px;cursor:pointer;font-weight:bold}
+.nav span:hover,.active{background:#1b5e20}
+.box{max-width:800px;margin:20px auto;padding:20px;background:#fff;border-radius:8px}
+.output{border:2px dashed #2e7d32;padding:20px;text-align:center;margin-bottom:15px}
+.output h2{color:#2e7d32}
+.menu{display:none;background:#e8f5e9;padding:15px;border-radius:5px}
+.menu.show{display:block}
+.menu h3{color:#1b5e20;margin:5px 0}
+.menu li{padding:6px 0;list-style:none;border-bottom:1px solid #c8e6c9;cursor:pointer}
+.menu li:hover{background:#dcedc8}
+.foot{text-align:center;padding:15px;color:#555;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <span onclick="show('home',this)" class="active">Home</span>
+  <span onclick="show('about',this)">About</span>
+  <span onclick="show('sensor',this)">Sensor</span>
+  <span onclick="show('control',this)">Control</span>
+  <span onclick="show('contact',this)">Contact</span>
+</div>
+
+<div class="box">
+  <div class="output" id="mainOutput">
+    <h2>🌱 Smart Farming Assistant Dashboard</h2>
+    <p>Welcome! Soil Moisture: 45% | Temperature: 28°C | Status: Motor OFF</p>
+    <b>Note:</b> Solar powered IoT system to monitor farm conditions and save water for better crop yield.
+  </div>
+
+  <div id="home" class="menu show">
+    <h3>Home Options</h3>
+    <li onclick="updateOutput('dashboard')">📊 Live Dashboard</li>
+    <li onclick="updateOutput('weather')">🌦️ Weather Update</li>
+    <li onclick="updateOutput('irrigation')">📅 Today's Irrigation Schedule</li>
+  </div>
+
+  <div id="about" class="menu">
+    <h3>About Project</h3>
+    <li>🎯 Aim: Save water & help farmers</li>
+    <li>⚙️ Tech: IoT + Solar + Web Dashboard</li>
+    <li>📍 Made for: Yavatmal Region</li>
+  </div>
+
+  <div id="sensor" class="menu">
+    <h3>Sensor Options</h3>
+    <li>💧 Soil Moisture: 45%</li>
+    <li>🌡️ Temperature: 28°C</li>
+    <li>💨 Humidity: 65%</li>
+  </div>
+
+  <div id="control" class="menu">
+    <h3>Control Panel</h3>
+    <li>🔘 Motor ON/OFF Button</li>
+    <li>⏰ Set Auto Timer</li>
+    <li>🔔 Low Moisture Alert</li>
+  </div>
+
+  <div id="contact" class="menu">
+    <h3>Contact Options</h3>
+    <li>📧 Email: pooja.cse2026@gmail.com</li>
+    <li>📞 Helpline: 1800-123-4567</li>
+    <li>🏫 Department: Computer Engineering</li>
+  </div>
+</div>
+
+<div class="foot"><b>Developed by Pooja | Computer Engineering</b></div>
+
+<script>
+function show(id,btn){
+  document.querySelectorAll('.menu').forEach(m=>m.classList.remove('show'));
+  document.querySelectorAll('.nav span').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('show');
+  btn.classList.add('active');
+}
+
+function updateOutput(type){
+  let content = document.getElementById('mainOutput');
+  
+  if(type === 'dashboard'){
+    content.innerHTML = `
+      <h2>📊 Live Dashboard</h2>
+      <p><b>Real-time Data:</b> Moisture 45% | Temp 28°C | Humidity 65%</p>
+      <p><b>Motor Status:</b> OFF | <b>Water Level:</b> Normal</p>
+      <p><b>Last Updated:</b> 2 min ago</p>
+      <b>Note:</b> All sensors working properly via Solar IoT system.
+    `;
+  }
+  else if(type === 'weather'){
+    content.innerHTML = `
+      <h2>🌦️ Weather Update - Yavatmal</h2>
+      <p><b>Today:</b> 32°C Sunny | <b>Humidity:</b> 65%</p>
+      <p><b>Tomorrow:</b> 30°C Cloudy | <b>Rain Chance:</b> 40%</p>
+      <p><b>AI Suggestion:</b> Today irrigation not needed, rain expected tomorrow</p>
+      <b>Note:</b> Weather data helps AI decide watering schedule.
+    `;
+  }
+  else if(type === 'irrigation'){
+    content.innerHTML = `
+      <h2>📅 Today's Irrigation Schedule</h2>
+      <p><b>Morning 6 AM:</b> Completed - 15 min</p>
+      <p><b>Evening 6 PM:</b> Scheduled - 10 min</p>
+      <p><b>Water Saved Today:</b> 40 Litres</p>
+      <b>Note:</b> AI automatically controls motor based on soil moisture.
+    `;
+  }
+}
+</script>
+
+</body>
+</html>

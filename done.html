@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Agricultural with AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#e8f5e9}
+.nav{background:#1b5e20;padding:10px;text-align:center}
+.nav span{color:#fff;padding:8px 12px;cursor:pointer;font-weight:bold;display:inline-block}
+.nav span:hover,.active{background:#2e7d32}
+.box{max-width:800px;margin:20px auto;padding:20px;background:#fff;border-radius:8px}
+.output{border:2px dashed #1b5e20;padding:20px;text-align:center;margin-bottom:15px}
+.output h2{color:#1b5e20}
+.output img{width:120px;margin:10px;border-radius:10px}
+.menu{display:none;background:#e8f5e9;padding:15px;border-radius:5px}
+.menu.show{display:block}
+.menu h3{color:#1b5e20;margin:5px 0}
+.menu li{padding:8px 0;list-style:none;border-bottom:1px solid #c8e6c9;cursor:pointer}
+.menu li:hover{background:#dcedc8;font-weight:bold}
+.foot{text-align:center;padding:20px;color:#555;font-size:14px;background:#fff;margin-top:20px}
+.foot p{margin:5px 0}
+.thankyou{background:#e8f5e9;padding:20px;margin:20px 0;border-radius:8px;text-align:center}
+.thankyou h3{color:#1b5e20}
+</style>
+</head>
+<body>
+
+<!-- AGRICULTURAL WITH AI SYSTEM -->
+<div id="project">
+  <div class="nav">
+    <span onclick="show('home',this)" class="active">Home</span>
+    <span onclick="show('about',this)">About</span>
+    <span onclick="show('sensor',this)">Sensor</span>
+    <span onclick="show('control',this)">Control</span>
+    <span onclick="show('contact',this)">Contact</span>
+  </div>
+
+  <div class="box">
+    <!-- MAIN OUTPUT - BADALNAR CLICK KELYAVAR -->
+    <div class="output" id="mainOutput">
+      <img src="https://cdn-icons-png.flaticon.com/512/2921/2921222.png" alt="AI Farming">
+      <h2>🌾 Agricultural with AI System</h2>
+      <p><b>Welcome Admin!</b> Soil Moisture: 45% | Temperature: 28°C | Status: Motor OFF</p>
+      <b>Note:</b> AI powered IoT system to monitor farm conditions and save water for better crop yield.
+    </div>
+
+    <div id="home" class="menu show">
+      <h3>🏠 Home Options</h3>
+      <li onclick="updateOutput('AI Live Monitoring','https://cdn-icons-png.flaticon.com/512/2011/2011769.png','AI Real-time sensor data analysis with crop prediction graphs')">📊 Live Monitoring</li>
+      <li onclick="updateOutput('AI Weather Forecast','https://cdn-icons-png.flaticon.com/512/1163/1163661.png','AI based Yavatmal weather forecast with smart farming suggestions')">🌦️ Weather Update</li>
+      <li onclick="updateOutput('Smart Irrigation','https://cdn-icons-png.flaticon.com/512/2897/2897814.png','AI automated watering schedule based on soil & weather data')">📅 Irrigation Schedule</li>
+    </div>
+
+    <div id="about" class="menu">
+      <h3>📖 About Project</h3>
+      <li onclick="updateOutput('Project Aim','https://cdn-icons-png.flaticon.com/512/1048/1048943.png','Main Aim: Use AI to save water & help farmers increase production')">🎯 Aim: AI for Smart Farming</li>
+      <li onclick="updateOutput('AI Technology','https://cdn-icons-png.flaticon.com/512/8637/8637101.png','AI + IoT Sensors + Solar Panel + Web System + ML Predictions')">⚙️ Tech: AI + IoT + Solar</li>
+      <li onclick="updateOutput('Location','https://cdn-icons-png.flaticon.com/512/684/684908.png','Project designed for Yavatmal Region using AI')">📍 Made for: Yavatmal Region</li>
+    </div>
+
+    <div id="sensor" class="menu">
+      <h3>📡 AI Sensor Data</h3>
+      <li onclick="updateOutput('AI Soil Analysis','https://cdn-icons-png.flaticon.com/512/4148/4148346.png','AI Analysis: Soil Moisture 45% - Status: Normal for Cotton')">💧 Soil Moisture: 45% - Normal</li>
+      <li onclick="updateOutput('AI Temp Prediction','https://cdn-icons-png.flaticon.com/512/1684/1684375.png','AI Prediction: Temperature 28°C - Optimal for next 3 days')">🌡️ Temperature: 28°C - Optimal</li>
+      <li onclick="updateOutput('AI Humidity Check','https://cdn-icons-png.flaticon.com/512/1163/1163624.png','AI Check: Humidity 65% - Low disease risk detected')">💨 Humidity: 65% - Good</li>
+    </div>
+
+    <div id="control" class="menu">
+      <h3>🎛️ AI Control Panel</h3>
+      <li onclick="updateOutput('AI Motor Control','https://cdn-icons-png.flaticon.com/512/4541/4541664.png','AI decides best time to ON/OFF motor automatically')">🔘 Smart Motor ON/OFF</li>
+      <li onclick="updateOutput('AI Auto Timer','https://cdn-icons-png.flaticon.com/512/2838/2838779.png','AI sets automatic irrigation timer using weather forecast')">⏰ AI Set Auto Timer</li>
+      <li onclick="updateOutput('AI Disease Alert','https://cdn-icons-png.flaticon.com/512/2343/2343694.png','AI sends SMS if crop disease risk is detected')">🔔 AI Disease Alert</li>
+    </div>
+
+    <div id="contact" class="menu">
+      <h3>📞 Contact Us</h3>
+      <li onclick="updateOutput('Email Support','https://cdn-icons-png.flaticon.com/512/732/732200.png','Send your queries: pooja.cse2026@gmail.com')">📧 Email: pooja.cse2026@gmail.com</li>
+      <li onclick="updateOutput('AI Helpline','https://cdn-icons-png.flaticon.com/512/724/724664.png','24/7 AI Farmer Helpline: 1800-123-4567 (Toll Free)')">📞 Helpline: 1800-123-4567</li>
+      <li onclick="updateOutput('Department','https://cdn-icons-png.flaticon.com/512/2997/2997279.png','Project by Computer Engineering Department')">🏫 Department: Computer Engineering</li>
+    </div>
+
+    <!-- Thank You Section -->
+    <div class="thankyou">
+      <img src="https://cdn-icons-png.flaticon.com/512/148/148767.png" alt="Thank You" style="width:60px">
+      <h3>🙏 Thank You for Using Agricultural with AI</h3>
+      <p>This project helps farmers save water and increase production using AI & IoT technology.<br>
+      <b>Developed by Pooja | Computer Engineering | 2026</b></p>
+    </div>
+  </div>
+
+  <!-- UPDATED FOOTER - TU SANGITLA TASA -->
+  <div class="foot">
+    <p><b>Thank you with using agricultural ai</b></p>
+    <p><b>Name:</b> Pooja Salekar</p>
+    <p><b>Collage name:</b> KBP</p>
+    <p><b>Course:</b> AI for Software Development</p>
+    <p><b>Date:</b> 26/5/2026</p>
+  </div>
+</div>
+
+<script>
+// Menu Show
+function show(id,btn){
+  document.querySelectorAll('.menu').forEach(m=>m.classList.remove('show'));
+  document.querySelectorAll('.nav span').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('show');
+  btn.classList.add('active');
+}
+
+// MAIN OUTPUT BADALNAR - IMAGES SAKAT
+function updateOutput(title, imgUrl, desc){
+  document.getElementById("mainOutput").innerHTML = `
+    <img src="${imgUrl}" alt="${title}">
+    <h2>🌾 ${title}</h2>
+    <p>${desc}</p>
+  `;
+}
+</script>
+
+</body>
+</html>

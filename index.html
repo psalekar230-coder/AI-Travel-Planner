@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Travel Planner Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="module">
+  // FIREBASE IMPORT
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  // TUZHA FIREBASE CONFIG
+  const firebaseConfig = {
+    apiKey: "AIzaSyBXLQxRyqXoHwUIJqJhAaJybyaRT1FPLL0",
+    authDomain: "ai-travel-planner-c2026.firebaseapp.com",
+    projectId: "ai-travel-planner-c2026",
+    storageBucket: "ai-travel-planner-c2026.firebasestorage.app",
+    messagingSenderId: "360976500854",
+    appId: "1:360976500854:web:c8a01ba17325e03177f757"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  // GLOBAL VARIABLES
+  window.db = db; window.auth = auth; window.collection = collection;
+  window.addDoc = addDoc; window.getDocs = getDocs; window.deleteDoc = deleteDoc;
+  window.doc = doc; window.updateDoc = updateDoc; window.query = query;
+  window.where = where; window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
+  window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+  window.signOut = signOut; window.onAuthStateChanged = onAuthStateChanged;
+</script>
+<style>
+body{margin:0;font-family:'Segoe UI';background:linear-gradient(135deg,#667eea,#764ba2);padding:20px}
+.container{max-width:900px;margin:auto;background:white;padding:30px;border-radius:15px;box-shadow:0 10px 40px rgba(0,0,0,0.3)}
+h2{text-align:center;color:#2563eb}
+input,textarea{width:100%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:8px;font-size:15px;box-sizing:border-box}
+button{width:100%;padding:12px;margin:5px 0;border:none;border-radius:8px;background:#2563eb;color:white;font-weight:bold;cursor:pointer;font-size:16px}
+button:hover{opacity:0.9}
+button.pdf{background:#10b981}
+button.del{background:#ef4444;width:48%;display:inline-block}
+button.edit{background:#f59e0b;width:48%;display:inline-block}
+button.logout{background:#6b7280}
+button.signup{background:#8b5cf6}
+.trip{display:flex;gap:15px;background:#f0f9ff;padding:15px;border-radius:10px;margin:10px 0;border-left:5px solid #2563eb}
+.trip img{width:130px;height:130px;border-radius:10px;object-fit:cover;background:#e5e7eb}
+#aiBox{background:#e0f2fe;padding:15px;border-radius:10px;margin:10px 0;display:none}
+#aiBox img{width:100%;height:200px;object-fit:cover;border-radius:10px}
+.header{display:flex;justify-content:space-between;align-items:center}
+.footer{text-align:center;margin-top:20px;color:white;font-weight:bold;font-size:16px}
+</style>
+</head>
+<body>
+<!-- LOGIN BOX -->
+<div class="container" id="loginBox">
+<h2>Login to AI Travel Planner ✈️</h2>
+<input id="email" placeholder="Enter Your Email">
+<input id="password" type="password" placeholder="Enter Password">
+<button onclick="login()">Login</button>
+<button class="signup" onclick="signup()">Create Account</button>
+</div>
+
+<!-- MAIN APP -->
+<div class="container" id="mainBox" style="display:none">
+<div class="header">
+  <h2 id="welcome"></h2>
+  <button class="logout" onclick="logout()" style="width:120px">Logout</button>
+</div>
+
+<h3>Plan New Trip</h3>
+<input id="dest" placeholder="Destination: goa, manali, kerala" onkeyup="showAI()">
+<input id="date" type="date">
+<input id="budget" placeholder="Budget in INR">
+<textarea id="notes" placeholder="Notes" rows="2"></textarea>
+<button id="saveBtn" onclick="saveTrip()">Save Trip</button>
+<button class="pdf" onclick="exportPDF()">Export PDF with Links</button>
+
+<div id="aiBox">
+<img id="aiImg">
+<h4 id="aiHead"></h4>
+<p><b>AI Tip:</b> PDF madhe pan image link click karun baghu shakta</p>
+</div>
+
+<h3>Your Saved Trips</h3>
+<div id="tripList"></div>
+</div>
+
+<!-- CUSTOM POPUP -->
+<div id="popup" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:25px;border-radius:15px;box-shadow:0 10px 40px rgba(0,0,0,0.4);z-index:9999;text-align:center;min-width:300px">
+  <h3 id="popupText" style="color:#10b981;margin:0 0 15px 0"></h3>
+  <button onclick="closePopup()" style="margin-top:5px;width:100px;background:#2563eb">OK</button>
+</div>
+<div id="overlay" onclick="closePopup()" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9998"></div>
+
+<div class="footer">- Pooja Salekar</div>
+
+<script>
+// WORKING IMAGE URLS
+const LOCATIONS = {
+"goa": "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg?auto=compress&cs=tinysrgb&w=800",
+"manali": "https://images.pexels.com/photos/2662116/pexels-photo-2662116.jpeg?auto=compress&cs=tinysrgb&w=800",
+"kerala": "https://images.pexels.com/photos/2166553/pexels-photo-2166553.jpeg?auto=compress&cs=tinysrgb&w=800"
+};
+
+let trips = [];
+let editID = null;
+let currentUser = null;
+
+// AUTH STATE CHECK
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    currentUser = user.email;
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("mainBox").style.display="block";
+    document.getElementById("welcome").innerText = "Welcome " + currentUser + " 👋";
+    loadTrips();
+  } else {
+    document.getElementById("loginBox").style.display="block";
+    document.getElementById("mainBox").style.display="none";
+  }
+});
+
+function showPopup(msg){
+ document.getElementById("popupText").innerText = msg;
+ document.getElementById("popup").style.display = "block";
+ document.getElementById("overlay").style.display = "block";
+}
+function closePopup(){
+ document.getElementById("popup").style.display = "none";
+ document.getElementById("overlay").style.display = "none";
+}
+
+async function signup(){
+ let email = document.getElementById("email").value;
+ let pass = document.getElementById("password").value;
+ if(email=="" || pass==""){showPopup("Email and Password required!");return;}
+ try{
+  await createUserWithEmailAndPassword(auth, email, pass);
+  showPopup("Account Created Successfully! ✅");
+ } catch(e){ showPopup(e.message); }
+}
+
+async function login(){
+ let email = document.getElementById("email").value;
+ let pass = document.getElementById("password").value;
+ try{
+  await signInWithEmailAndPassword(auth, email, pass);
+ } catch(e){ showPopup("Invalid Email or Password!"); }
+}
+
+async function logout(){
+ await signOut(auth);
+ clearForm();
+}
+
+function showAI(){
+ let d = document.getElementById("dest").value.toLowerCase();
+ if(LOCATIONS[d]){
+  document.getElementById("aiBox").style.display="block";
+  document.getElementById("aiImg").src = LOCATIONS[d];
+  document.getElementById("aiHead").innerText = "AI Suggestion: " + d.toUpperCase();
+ } else {
+  document.getElementById("aiBox").style.display="none";
+ }
+}
+
+async function saveTrip(){
+ let trip = {
+  dest: document.getElementById("dest").value,
+  date: document.getElementById("date").value,
+  budget: document.getElementById("budget").value,
+  notes: document.getElementById("notes").value,
+  user: currentUser
+ };
+ if(trip.dest==""){showPopup("Please Enter Destination!");return;}
+ let msg = editID? "Trip Updated Successfully! ✅" : "Trip Saved Successfully! ✅";
+
+ if(editID){
+  await updateDoc(doc(db, "trips", editID), trip);
+  editID=null;
+  document.getElementById("saveBtn").innerText="Save Trip";
+ } else {
+  await addDoc(collection(db, "trips"), trip);
+ }
+ clearForm();
+ loadTrips();
+ showPopup(msg);
+}
+
+async function editTrip(id){
+ let t = trips.find(x=>x.id==id);
+ document.getElementById("dest").value=t.dest;
+ document.getElementById("date").value=t.date;
+ document.getElementById("budget").value=t.budget;
+ document.getElementById("notes").value=t.notes;
+ editID=id;
+ document.getElementById("saveBtn").innerText="Update Trip";
+ window.scrollTo(0,0);
+}
+
+async function deleteTrip(id){
+ if(confirm("Delete this trip?")){
+  await deleteDoc(doc(db, "trips", id));
+  loadTrips();
+  showPopup("Trip Deleted! 🗑️");
+ }
+}
+
+function clearForm(){
+ document.getElementById("dest").value="";
+ document.getElementById("date").value="";
+ document.getElementById("budget").value="";
+ document.getElementById("notes").value="";
+ document.getElementById("aiBox").style.display="none";
+}
+
+async function loadTrips(){
+ const q = query(collection(db, "trips"), where("user", "==", currentUser));
+ const snap = await getDocs(q);
+ trips = [];
+ snap.forEach((docSnap) => {
+  trips.push({id: docSnap.id,...docSnap.data()});
+ });
+
+ let html="";
+ trips.forEach(t=>{
+  let img = LOCATIONS[t.dest.toLowerCase()] || LOCATIONS.goa;
+  html += `<div class="trip">
+    <img src="${img}">
+    <div style="flex:1">
+      <h4>${t.dest.toUpperCase()}</h4>
+      <p><b>Date:</b> ${t.date}</p>
+      <p><b>Budget:</b> ₹${t.budget}</p>
+      <p><b>Notes:</b> ${t.notes}</p>
+      <button class="edit" onclick="editTrip('${t.id}')">Edit</button>
+      <button class="del" onclick="deleteTrip('${t.id}')">Delete</button>
+    </div>
+  </div>`;
+ });
+ document.getElementById("tripList").innerHTML = html || "<p>No trips added yet</p>";
+}
+
+function exportPDF(){
+ const { jsPDF } = window.jspdf;
+ let doc = new jsPDF();
+ let y=20;
+ doc.setFontSize(22);
+ doc.text("AI Travel Planner Pro Max",105,y,{align:"center"});
+ doc.setFontSize(12);
+ doc.text("Generated by: "+currentUser,105,y+8,{align:"center"});
+ y+=20;
+ trips.forEach((t,i)=>{
+  let dest = t.dest.toLowerCase();
+  let imgUrl = LOCATIONS[dest] || LOCATIONS.goa;
+  let mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(t.dest);
+  doc.setFontSize(14);
+  doc.text(`${i+1}. Destination: ${t.dest.toUpperCase()}`,10,y); y+=8;
+  doc.setFontSize(11);
+  doc.text(`Date: ${t.date}`,10,y);y+=7;
+  doc.text(`Budget: ₹${t.budget}`,10,y);y+=7;
+  doc.text(`Notes: ${t.notes}`,10,y);y+=10;
+  doc.setTextColor(0,0,255);
+  doc.textWithLink("1. Click here to see MAP", 10, y, { url: mapUrl }); y+=7;
+  doc.textWithLink("2. Click here to see AI IMAGE", 10, y, { url: imgUrl }); y+=12;
+  doc.setTextColor(0,0,0);
+  doc.line(10, y, 200, y); y+=10;
+  if(y>270){doc.addPage();y=20;}
+ });
+ doc.save("My_Travel_Plans.pdf");
+ showPopup("PDF Downloaded Successfully! ✅");
+}
+</script>
+</body>
+</html>
